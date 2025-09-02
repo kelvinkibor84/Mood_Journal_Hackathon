@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mood Journal</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+        textarea { width: 100%; height: 60px; }
+        button { padding: 10px 20px; margin-top: 10px; }
+        .entry { border-bottom: 1px solid #ccc; padding: 10px 0; }
+        .Positive { color: green; }
+        .Negative { color: red; }
+        .Neutral { color: gray; }
+    </style>
+</head>
+<body>
+    <h1>Mood Journal</h1>
+    <textarea id="moodText" placeholder="Write your mood..."></textarea><br>
+    <button onclick="addEntry()">Add Entry</button>
+
+    <h2>Entries</h2>
+    <div id="entries"></div>
+
+    <script>
+        // --- Fetch all entries ---
+        function loadEntries() {
+            fetch('/entries')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('entries');
+                    container.innerHTML = '';
+                    data.forEach(entry => {
+                        const div = document.createElement('div');
+                        div.className = 'entry ' + entry.emotion;
+                        div.innerHTML = `<strong>${entry.emotion}:</strong> ${entry.text}`;
+                        container.appendChild(div);
+                    });
+                });
+        }
+
+        // --- Add new entry ---
+        function addEntry() {
+            const text = document.getElementById('moodText').value;
+            if (!text) return alert('Please write something!');
+            
+            fetch('/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('moodText').value = '';
+                    loadEntries();
+                } else {
+                    alert('Error adding entry');
+                }
+            });
+        }
+
+        // --- Load entries on page load ---
+        loadEntries();
+    </script>
+</body>
+</html>
